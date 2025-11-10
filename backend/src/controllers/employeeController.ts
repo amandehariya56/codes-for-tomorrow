@@ -3,12 +3,14 @@ import { Employee } from "../models/Employee";
 
 export const createEmployee = async (req: Request, res: Response) => {
   try {
-    const { name, email } = req.body;
+    const { name, email, basicSalary, hra, allowances } = req.body;
 
     const employee = await Employee.create({
       name,
       email,
-   
+      basicSalary: Number(basicSalary),
+      hra: Number(hra) || 0,
+      allowances: Number(allowances) || 0,
     });
 
     res.json({ message: "Employee created", employee });
