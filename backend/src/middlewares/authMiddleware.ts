@@ -14,7 +14,7 @@ export const verifyToken = (roles?: string[]) => {
       const token = req.cookies.token;
       if (!token) return res.status(401).json({ message: "Not authenticated" });
 
-      const decoded = jwt.verify(token) as any;
+      const decoded = jwt.verify(token, JWT_SECRET) as any;
       req.user = decoded;
 
       if (roles && !roles.includes(decoded.role)) {
