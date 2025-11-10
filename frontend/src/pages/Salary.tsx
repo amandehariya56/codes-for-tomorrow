@@ -1,10 +1,29 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import axiosClient from "../api/axiosClient";
+
+interface Employee {
+  id: number;
+  name: string;
+  email: string;
+}
 
 export default function Salary() {
   const [employeeId, setEmployeeId] = useState("");
   const [month, setMonth] = useState("");
   const [result, setResult] = useState<any>(null);
+  const [employees, setEmployees] = useState<Employee[]>([]);
+
+  useEffect(() => {
+    const fetchEmployees = async () => {
+      try {
+        const res = await axiosClient.get("/employees");
+        setEmployees(res.data);
+      } catch (err) {
+        console.error("Failed to fetch employees", err);
+      }
+    };
+    fetchEmployees();
+  }, []);
 
   const handleCalculate = async () => {
     try {
@@ -23,13 +42,18 @@ export default function Salary() {
       <h1 className="text-2xl font-semibold mb-4">Salary Calculation</h1>
 
       <div className="flex gap-3 mb-4">
-        <input
-          type="text"
-          placeholder="Employee ID"
+        <select
           value={employeeId}
           onChange={(e) => setEmployeeId(e.target.value)}
           className="border p-2 rounded"
-        />
+        >
+          <option value="">Select Employee</option>
+          {employees.map((emp) => (
+            <option key={emp.id} value={emp.id}>
+              {emp.name}
+            </option> 
+          ))}
+        </select>
         <input
           type="month"
           value={month}

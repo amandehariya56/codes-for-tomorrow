@@ -1,5 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import axiosClient from "../api/axiosClient";
+
+interface Employee {
+  id: number;
+  name: string;
+  email: string;
+}
 
 export default function Attendance() {
   const [form, setForm] = useState({
@@ -7,6 +13,19 @@ export default function Attendance() {
     date: "",
     hoursWorked: "",
   });
+  const [employees, setEmployees] = useState<Employee[]>([]);
+
+  useEffect(() => {
+    const fetchEmployees = async () => {
+      try {
+        const res = await axiosClient.get("/employees");
+        setEmployees(res.data);
+      } catch (err) {
+        console.error("Failed to fetch employees", err);
+      }
+    };
+    fetchEmployees();
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,18 +42,25 @@ export default function Attendance() {
     <div>
       <h1 className="text-2xl font-semibold mb-4">Mark Attendance</h1>
       <form onSubmit={handleSubmit} className="space-y-3 max-w-md">
-        <input
-          type="text"
-          placeholder="Employee ID"
+        <select
           value={form.employeeId}
           onChange={(e) => setForm({ ...form, employeeId: e.target.value })}
           className="border p-2 rounded w-full"
-        />
+          required
+        >
+          <option value="">Select Employee</option>
+          {employees.map((emp) => (
+            <option key={emp.id} value={emp.id}>
+              {emp.name}
+            </option>
+          ))}
+        </select>
         <input
           type="date"
           value={form.date}
           onChange={(e) => setForm({ ...form, date: e.target.value })}
           className="border p-2 rounded w-full"
+          required
         />
         <input
           type="number"
@@ -42,6 +68,7 @@ export default function Attendance() {
           value={form.hoursWorked}
           onChange={(e) => setForm({ ...form, hoursWorked: e.target.value })}
           className="border p-2 rounded w-full"
+          required
         />
         <button
           type="submit"

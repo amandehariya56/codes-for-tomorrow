@@ -8,9 +8,7 @@ export const createEmployee = async (req: Request, res: Response) => {
     const employee = await Employee.create({
       name,
       email,
-      basicSalary: Number(basicSalary),
-      hra: Number(hra) || 0,
-      allowances: Number(allowances) || 0,
+     
     });
 
     res.json({ message: "Employee created", employee });
